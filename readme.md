@@ -21,13 +21,13 @@ This project explores the creation of geographic phenomena and assembling them i
 
 ## Screenshots
 * **Basemap:** 
-(![Basemap of University of Washington](image.png))
+![Basemap of University of Washington](image.png)
 
 * **Thematic:** 
-(![Student hangout spots](image-1.png))
+![Student hangout spots](image-1.png)
 
 * **Combined:** 
-(![Overlays the student relaxation spots onto the Mapbox basemap to provide geographic context](image-2.png))
+![Overlays the student relaxation spots onto the Mapbox basemap to provide geographic context](image-2.png)
 
 * **Nature Map:** 
-(![Nature Map](image-3.png))
+![Nature Map](image-3.png)
