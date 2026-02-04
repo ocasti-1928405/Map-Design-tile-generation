@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Map Design & Tile Generation</title>
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.8.1/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.8.1/mapbox-gl.js"></script>
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+        
+        /* Layer Switcher Styling */
+        #menu {
+            position: absolute;
+            background: #fff;
+            padding: 10px;
+            font-family: 'Open Sans', sans-serif;
+            top: 10px;
+            left: 10px;
+            border-radius: 3px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* Map Title Styling */
+        #title-box {
+            position: absolute;
+            bottom: 30px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Open Sans', sans-serif;
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div id="menu">
+    <div>
+        <input type="radio" id="base" name="rtoggle" value="basemap" checked="checked">
+        <label for="base">Basemap Only</label>
+    </div>
+    <div>
+        <input type="radio" id="thematic" name="rtoggle" value="thematic">
+        <label for="thematic">Thematic Data (Transparent)</label>
+    </div>
+    <div>
+        <input type="radio" id="combined" name="rtoggle" value="combined">
+        <label for="combined">Combined Map</label>
+    </div>
+    <div>
+        <input type="radio" id="theme" name="rtoggle" value="theme">
+        <label for="theme">Nature & Urban Canopy Map</label>
+    </div>
+</div>
+
+<div id="title-box">
+    <h2>Four Map Tiles Modes</h2>
+    <p>Exploring custom tile generation using QGIS and Mapbox GL JS.</p>
+    <p><strong>Zoom Level:</strong> <span id="zoom-level">12</span></p>
+</div>
+
+<script>
+    mapboxgl.accessToken = 'pk.eyJ1Ijoib2Nhc3RpIiwiYSI6ImNtaGJlcHR0bzBkbHEyam9hZjUxdTN2em8ifQ.1dlbHGkcsfz7UDrymlleLA';
+
+    const map = new mapboxgl.Map({
+        container: 'map',
+        style: 'mapbox://styles/mapbox/light-v10', // Default style 
+        zoom: 12,
+        center: [-122.3035, 47.6553] // (UW Seattle)
+    });
+
+    map.on('load', () => {
+        
+        // BASEMAP
+        map.addSource('tileset-1', {
+            'type': 'raster',
+            'tiles': [
+                'assets/tileset_1/{z}/{x}/{y}.png'
+            ],
+            'tileSize': 256
+        });
+        map.addLayer({
+            'id': 'basemap-layer',
+            'type': 'raster',
+            'source': 'tileset-1',
+            'paint': { 'raster-opacity': 1 }
+        });
+
+        // THEMATIC (Transparent)
+        map.addSource('tileset-2', {
+            'type': 'raster',
+            'tiles': [
+                'assets/tileset_2/{z}/{x}/{y}.png'
+            ],
+            'tileSize': 256
+        });
+        map.addLayer({
+            'id': 'thematic-layer',
+            'type': 'raster',
+            'source': 'tileset-2',
+            'layout': { 'visibility': 'none' } 
+        });
+
+        // COMBINED
+        map.addSource('tileset-3', {
+            'type': 'raster',
+            'tiles': [
+                'assets/tileset_3/{z}/{x}/{y}.png'
+            ],
+            'tileSize': 256
+        });
+        map.addLayer({
+            'id': 'combined-layer',
+            'type': 'raster',
+            'source': 'tileset-3',
+            'layout': { 'visibility': 'none' } 
+        });
+
+        // (Nature Map)
+        map.addSource('tileset-4', {
+            'type': 'raster',
+            'tiles': [
+                'assets/tileset_4/{z}/{x}/{y}.png'
+            ],
+            'tileSize': 256
+        });
+        map.addLayer({
+            'id': 'theme-layer',
+            'type': 'raster',
+            'source': 'tileset-4',
+            'layout': { 'visibility': 'none' } 
+        });
+
+        // Update zoom level display
+        map.on('zoom', () => {
+            document.getElementById('zoom-level').innerText = map.getZoom().toFixed(2);
+        });
+    });
+
+    // Layer Switching logic
+    const layerList = document.getElementById('menu');
+    const inputs = layerList.getElementsByTagName('input');
+
+    for (const input of inputs) {
+        input.onclick = (layer) => {
+            const layerId = layer.target.value;
+            
+            // Turn every layer off first
+            map.setLayoutProperty('basemap-layer', 'visibility', 'none');
+            map.setLayoutProperty('thematic-layer', 'visibility', 'none');
+            map.setLayoutProperty('combined-layer', 'visibility', 'none');
+            map.setLayoutProperty('theme-layer', 'visibility', 'none');
+
+            // Turn on the selected layer
+            if (layerId === 'basemap') {
+                map.setLayoutProperty('basemap-layer', 'visibility', 'visible');
+            } else if (layerId === 'thematic') {
+                map.setLayoutProperty('thematic-layer', 'visibility', 'visible');
+            } else if (layerId === 'combined') {
+                map.setLayoutProperty('combined-layer', 'visibility', 'visible');
+            } else if (layerId === 'theme') {
+                map.setLayoutProperty('theme-layer', 'visibility', 'visible');
+            }
+        };
+    }
+</script>
+
+</body>
+</html>
